@@ -1,7 +1,38 @@
+const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 document.documentElement.classList.add("js");
 
+if (!reducedMotion) {
+  const preloader = document.createElement("div");
+  preloader.className = "page-preloader";
+  preloader.setAttribute("role", "status");
+  preloader.setAttribute("aria-label", "Loading 50 Bucks Cafe");
+
+  const preloaderLogo = document.createElement("img");
+  preloaderLogo.src = "./assets/images/logo.png";
+  preloaderLogo.alt = "";
+  preloader.append(preloaderLogo);
+  document.body.prepend(preloader);
+  document.documentElement.classList.add("is-loading");
+
+  let preloaderFinished = false;
+  const finishPreloader = () => {
+    if (preloaderFinished) return;
+    preloaderFinished = true;
+    document.documentElement.classList.remove("is-loading");
+    preloader.classList.add("is-done");
+    window.setTimeout(() => preloader.remove(), 500);
+  };
+
+  if (document.readyState === "complete") {
+    finishPreloader();
+  } else {
+    window.addEventListener("load", finishPreloader, { once: true });
+    window.setTimeout(finishPreloader, 1400);
+  }
+}
+
 const storyVideo = document.querySelector(".story-video");
-if (storyVideo instanceof HTMLVideoElement && window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+if (storyVideo instanceof HTMLVideoElement && reducedMotion) {
   storyVideo.pause();
   storyVideo.removeAttribute("autoplay");
 }
@@ -72,6 +103,42 @@ if ("IntersectionObserver" in window) {
   revealElements.forEach((element) => revealObserver.observe(element));
 } else {
   revealElements.forEach((element) => element.classList.add("is-visible"));
+}
+
+if (!reducedMotion && window.matchMedia("(min-width: 821px)").matches && document.querySelector(".story-video")) {
+  const loadScript = (source) => new Promise((resolve, reject) => {
+    const script = document.createElement("script");
+    script.src = source;
+    script.async = true;
+    script.onload = resolve;
+    script.onerror = () => reject(new Error(`Unable to load animation library: ${source}`));
+    document.head.append(script);
+  });
+
+  loadScript("https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js")
+    .then(() => loadScript("https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"))
+    .then(() => {
+      if (!window.gsap || !window.ScrollTrigger) {
+        throw new Error("GSAP ScrollTrigger did not initialize.");
+      }
+
+      window.gsap.registerPlugin(window.ScrollTrigger);
+      document.querySelectorAll(".story-video").forEach((video) => {
+        window.gsap.fromTo(video, { yPercent: 5 }, {
+          yPercent: -5,
+          ease: "none",
+          scrollTrigger: {
+            trigger: video.parentElement,
+            start: "top bottom",
+            end: "bottom top",
+            scrub: 0.6
+          }
+        });
+      });
+    })
+    .catch((error) => {
+      console.warn("GSAP enhancement unavailable; CSS animations remain active.", error);
+    });
 }
 
 const countElements = document.querySelectorAll("[data-count-target]");
@@ -210,6 +277,9 @@ if (lightbox instanceof HTMLDialogElement) {
   });
 
   lightbox.querySelector(".lightbox-close")?.addEventListener("click", () => lightbox.close());
+  lightbox.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") lightbox.close();
+  });
   lightbox.addEventListener("click", (event) => {
     if (event.target === lightbox) lightbox.close();
   });
