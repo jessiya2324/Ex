@@ -2461,6 +2461,7 @@ body.page-blog-detail .footer-social h2 {
   .js .reveal-card.reveal.is-visible:focus-within {
     transform: perspective(1100px) translate3d(0, -8px, 0) rotateX(1deg) rotateY(-.6deg) scale(1.015);
     box-shadow: 0 20px 46px rgba(33, 33, 33, .14);
+
   }
 }
 
@@ -3488,7 +3489,7 @@ body.page-menu .menu-page-intro::after {
 .site-footer {
   position: relative;
   overflow: hidden;
-  border-radius: clamp(28px, 5vw, 64px) clamp(28px, 5vw, 64px) 0 0;
+  /* border-radius: clamp(28px, 5vw, 64px) clamp(28px, 5vw, 64px) 0 0; */
   background: var(--forest);
 }
 
