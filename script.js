@@ -105,7 +105,7 @@ if ("IntersectionObserver" in window) {
   revealElements.forEach((element) => element.classList.add("is-visible"));
 }
 
-if (!reducedMotion && window.matchMedia("(min-width: 821px)").matches && document.querySelector(".story-video")) {
+if (!reducedMotion && window.matchMedia("(min-width: 821px)").matches && document.querySelector(".story-video, .delivery-section")) {
   const loadScript = (source) => new Promise((resolve, reject) => {
     const script = document.createElement("script");
     script.src = source;
@@ -135,6 +135,78 @@ if (!reducedMotion && window.matchMedia("(min-width: 821px)").matches && documen
           }
         });
       });
+
+      const deliverySection = document.querySelector(".delivery-section");
+      if (deliverySection) {
+        const phones = Array.from(deliverySection.querySelectorAll(".delivery-phone"));
+        const phoneStage = deliverySection.querySelector(".delivery-phone-stage");
+        const orbit = deliverySection.querySelector(".delivery-phone-orbit");
+        const [leftPhone, rightPhone] = phones;
+
+        document.documentElement.classList.add("gsap-ready");
+        window.gsap.fromTo(phones, {
+          autoAlpha: 0,
+          y: 34,
+          scale: .9
+        }, {
+          autoAlpha: 1,
+          y: 0,
+          scale: 1,
+          duration: 1.15,
+          stagger: .16,
+          ease: "power3.out",
+          scrollTrigger: {
+            trigger: deliverySection,
+            start: "top 75%",
+            once: true
+          },
+          onComplete: () => {
+            window.gsap.to(leftPhone, {
+              y: -10,
+              rotationX: 1,
+              rotationY: 3,
+              rotationZ: 1.5,
+              duration: 4.8,
+              repeat: -1,
+              yoyo: true,
+              ease: "sine.inOut"
+            });
+            window.gsap.to(rightPhone, {
+              y: -13,
+              rotationX: -1,
+              rotationY: -3,
+              rotationZ: -1.5,
+              duration: 5.4,
+              repeat: -1,
+              yoyo: true,
+              ease: "sine.inOut",
+              delay: .35
+            });
+          }
+        });
+
+        if (phoneStage) {
+          window.gsap.to(phoneStage, {
+            yPercent: -3,
+            ease: "none",
+            scrollTrigger: {
+              trigger: deliverySection,
+              start: "top bottom",
+              end: "bottom top",
+              scrub: .7
+            }
+          });
+        }
+
+        if (orbit) {
+          window.gsap.to(orbit, {
+            rotation: 360,
+            duration: 36,
+            repeat: -1,
+            ease: "none"
+          });
+        }
+      }
     })
     .catch((error) => {
       console.warn("GSAP enhancement unavailable; CSS animations remain active.", error);
